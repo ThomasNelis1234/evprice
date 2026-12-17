@@ -1,17 +1,6 @@
 {
-  "updated_at": "2026-12-16T12:21:27+00:00",
+  "updated_at": "2026-12-17T12:21:06+00:00",
   "runs": [
-    {
-      "run_date": "2026-10-27",
-      "started_at": "2026-10-27T17:11:07+00:00",
-      "status": "skipped",
-      "reason": "already sent today",
-      "sent_at": null,
-      "warnings": [],
-      "actual_slots": 0,
-      "forecast_slots": 0,
-      "tomorrow_published": null
-    },
     {
       "run_date": "2026-10-27",
       "started_at": "2026-10-27T18:06:23+00:00",
@@ -668,6 +657,19 @@
       "actual_slots": 136,
       "forecast_slots": 96,
       "tomorrow_published": true
+    },
+    {
+      "run_date": "2026-12-17",
+      "started_at": "2026-12-17T12:21:04+00:00",
+      "status": "skipped",
+      "reason": "tomorrow not yet published; will retry",
+      "sent_at": null,
+      "warnings": [
+        "de prijzen van morgen zijn nog niet gepubliceerd \u2014 de aanbeveling geldt enkel voor vandaag"
+      ],
+      "actual_slots": 0,
+      "forecast_slots": 0,
+      "tomorrow_published": false
     }
   ]
 }
