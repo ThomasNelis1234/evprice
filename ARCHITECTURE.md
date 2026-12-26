@@ -18,7 +18,7 @@ Scope: v1 — one user, Belgian bidding zone, Europe/Brussels, email only, one d
 | Email sender | Gmail account, via SMTP with an App Password | user |
 | Hosting / scheduler | GitHub Actions | user |
 | Primary actual-price source | api.energy-charts.info (free, JSON, no key, 15-min BE data) | proposal |
-| Secondary actual-price source | ENTSO-E Transparency API (token required) — fallback, added in hardening phase | proposal |
+| Published-price sources | Elia (griddata.elia.be) first, energy-charts as fallback — since 2026-12-26 | live |
 | Forecast source | epexpredictor.batzill.com public API (`region=BE`) | requirements |
 | 30-day history | Re-fetched from energy-charts on every run; no database in v1 | proposal |
 | Run state | Small JSON file committed back to the repo by the workflow | proposal |
@@ -197,7 +197,7 @@ Secret (environment / GitHub Secrets only): `GMAIL_USER`, `GMAIL_APP_PASSWORD`, 
 
 | Failure | Behaviour |
 |---|---|
-| energy-charts timeout / 5xx | 3 retries with backoff; then (hardening phase) ENTSO-E fallback; else exit non-zero, no email, state records failure |
+| energy-charts timeout / 5xx | used only when Elia fails; 3 retries with backoff; else exit non-zero, no email, state records failure |
 | Tomorrow not yet published | Exit quietly, retry at next tick until cutoff; after cutoff send with only today's remaining slots + warning |
 | Forecast API down / malformed | Send anyway; shaded region shows "forecast unavailable" |
 | Slot count wrong / NaN | Hard failure for that source; never interpolate |

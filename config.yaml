@@ -17,6 +17,8 @@ history_days: 30
 # fallback for local runs.
 
 sources:
+  # Published prices: Elia first, energy-charts as fallback when Elia is unusable.
+  elia: https://griddata.elia.be/eliabecontrols.prod/interface/Interconnections/daily
   actual: https://api.energy-charts.info
   forecast: https://epexpredictor.batzill.com
 

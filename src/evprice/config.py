@@ -123,6 +123,7 @@ class Config:
     creg: CregConfig | None = None
     cost_stack: CostStackConfig | None = None
     contracts: ContractsConfig | None = None
+    elia_base_url: str = ""                    # empty = energy-charts only
 
     @property
     def tz(self) -> ZoneInfo:
@@ -347,6 +348,7 @@ def load_config(path: str | Path = "config.yaml", env: dict | None = None) -> Co
         history_days=int(raw.get("history_days", 30)),
         recipients=_parse_recipients(raw, env),
         actual_base_url=str(sources.get("actual", "https://api.energy-charts.info")).rstrip("/"),
+        elia_base_url=str(sources.get("elia") or "").rstrip("/"),
         forecast_base_url=str(sources.get("forecast", "https://epexpredictor.batzill.com")).rstrip("/"),
         http=HttpConfig(
             timeout_seconds=float(http.get("timeout_seconds", 30)),

@@ -22,7 +22,7 @@ from .http import JsonFetcher, SourceError, TextFetcher, make_fetcher, make_text
 from .mailer import build_message, send
 from .models import ActualPrices, DailyBundle, ForecastPrices, Recommendation
 from .plot import render_png
-from .sources import energy_charts, epex_predictor
+from .sources import elia, energy_charts, epex_predictor
 from .state import RunRecord, State
 from .timeutil import SLOT, day_bounds, local_at, local_midnight
 from .validate import ValidationError, assert_well_formed, check_range_complete, day_is_complete
@@ -51,12 +51,7 @@ def collect(cfg: Config, fetcher: JsonFetcher, now_local: datetime,
     horizon_end = day_bounds(tomorrow, tz)[1]                       # start of day+2
     history_start = local_midnight(today - timedelta(days=cfg.history_days), tz)
 
-    # One request covers history + today + tomorrow (end inclusive, full ISO timestamps — see source module).
-    all_actual, raw_actual = energy_charts.load(fetcher, cfg.actual_base_url, cfg.bidding_zone, tz,
-                                                history_start, horizon_end - SLOT)
-    assert_well_formed(all_actual)
-    if fixture_dir:
-        _save_fixture(fixture_dir, f"energy_charts_{today}.json", raw_actual)
+    all_actual = _load_actual(cfg, fetcher, today, history_start, horizon_start, horizon_end, fixture_dir)
 
     history = all_actual.slice(history_start, local_midnight(today, tz) - SLOT)
     if history.empty:
@@ -102,6 +97,35 @@ def collect(cfg: Config, fetcher: JsonFetcher, now_local: datetime,
     return DailyBundle(run_date=today, actual=actual, history=history, forecast=forecast,
                        tomorrow_published=tomorrow_published, forecast_known_until=known_until,
                        warnings=warnings)
+
+
+def _load_actual(cfg: Config, fetcher: JsonFetcher, today: date, history_start: pd.Timestamp,
+                 horizon_start: pd.Timestamp, horizon_end: pd.Timestamp, fixture_dir: Path | None) -> ActualPrices:
+    """Published prices for history + today + tomorrow: Elia first, energy-charts when Elia is unusable."""
+    tz = cfg.tz
+    elia_error: Exception | None = None
+    if cfg.elia_base_url and cfg.bidding_zone == "BE":
+        try:
+            prices, raw = elia.load(fetcher, cfg.elia_base_url, tz, history_start.date(), today + timedelta(days=1))
+            assert_well_formed(prices)
+            if check_range_complete(prices, horizon_start, local_midnight(today + timedelta(days=1), tz)):
+                raise ValidationError("elia: today's prices are incomplete")
+            if fixture_dir:
+                _save_fixture(fixture_dir, f"elia_{today}.json", raw)
+            return prices
+        except (SourceError, ValidationError) as exc:
+            log.warning("Elia unusable, falling back to energy-charts: %s", exc)
+            elia_error = exc
+    try:
+        # One request covers everything (end inclusive, full ISO timestamps — see source module).
+        prices, raw = energy_charts.load(fetcher, cfg.actual_base_url, cfg.bidding_zone, tz,
+                                         history_start, horizon_end - SLOT)
+        assert_well_formed(prices)
+    except (SourceError, ValidationError) as exc:
+        raise SourceError(f"{elia_error}; {exc}" if elia_error else str(exc)) from exc
+    if fixture_dir:
+        _save_fixture(fixture_dir, f"energy_charts_{today}.json", raw)
+    return prices
 
 
 def _save_fixture(fixture_dir: Path, name: str, payload: dict) -> None:

@@ -23,7 +23,7 @@ from . import contracts as contracts_mod
 from . import nl
 from .config import Config
 from .models import UNIT, DailyBundle, Recommendation
-from .sources import energy_charts, epex_predictor
+from .sources import actual_attribution, epex_predictor
 
 log = logging.getLogger(__name__)
 
@@ -177,7 +177,7 @@ def body_text(bundle: DailyBundle, recs: list[Recommendation], tz) -> str:
     lines.append("")
     lines.append(f"Ruwe groothandelsprijzen day-ahead ({UNIT}, exclusief taksen en nettarieven), "
                  f"Belgische biedzone, opgehaald op {_fetched_txt(bundle, tz)}.")
-    lines.append(energy_charts.ATTRIBUTION)
+    lines.append(actual_attribution(bundle.actual.source))
     lines.append(epex_predictor.ATTRIBUTION)
     lines.append("")
     lines.append("De grafiek zit als PNG bij deze mail.")
@@ -482,7 +482,7 @@ def _footer(bundle: DailyBundle, tz) -> str:
         f'<span style="font-size:14px;">ℹ️</span>&nbsp; Ruwe groothandelsprijzen day-ahead ({UNIT}), '
         f'<strong>exclusief taksen en nettarieven</strong> · Belgische biedzone · '
         f'opgehaald op {_e(_fetched_txt(bundle, tz))}.<br>'
-        f'{_e(energy_charts.ATTRIBUTION)}<br>{_e(epex_predictor.ATTRIBUTION)}</div>'
+        f'{_e(actual_attribution(bundle.actual.source))}<br>{_e(epex_predictor.ATTRIBUTION)}</div>'
     )
 
 

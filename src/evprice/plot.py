@@ -20,7 +20,7 @@ import pandas as pd  # noqa: E402
 
 from . import nl  # noqa: E402
 from .models import UNIT, DailyBundle, Recommendation  # noqa: E402
-from .sources import energy_charts, epex_predictor  # noqa: E402
+from .sources import actual_attribution, epex_predictor  # noqa: E402
 from .timeutil import SLOT, day_bounds  # noqa: E402
 
 # Palette (validated light-mode categorical slots + neutrals) — shared with mailer.py
@@ -201,7 +201,7 @@ def render_png(bundle: DailyBundle, recs: list[Recommendation], tz, generated_at
     lines = [
         f"Belgische biedzone · tijden in {tz.key} · aangemaakt {nl.day_short(made)} {nl.clock(made)} {made:%Z} · "
         f"gepubliceerde prijzen opgehaald om {nl.clock(fetched)} {fetched:%Z}",
-        energy_charts.ATTRIBUTION + " · " + epex_predictor.ATTRIBUTION,
+        actual_attribution(bundle.actual.source) + " · " + epex_predictor.ATTRIBUTION,
     ]
     if bundle.warnings:
         lines.append("⚠ " + " · ".join(bundle.warnings))
