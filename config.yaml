@@ -28,10 +28,10 @@ sources:
 # Source: https://www.creg.be/nl/consumenten/prijzen-en-tarieven/tarief-voor-terugbetaling-thuisladen-bedrijfswagens
 creg:
   region: Vlaanderen
-  tariff_c_per_kwh: 32.25        # Q4 2026 Vlaanderen (Brussel 36.88, Wallonië 37.79)
-  valid_from: 2026-10-01
-  valid_to: 2026-12-31
-  based_on: "mei–juli 2026"
+  tariff_c_per_kwh: 36.16        # Q1 2027 Vlaanderen (Brussel 41.36, Wallonië 41.88)
+  valid_from: 2027-01-01
+  valid_to: 2027-03-31
+  based_on: "augustus–oktober 2026"
   # The runner downloads CREG's monthly CSV and warns in the email when it implies another value
   # for the current quarter, or when the validity period above has passed. Never blocks the email.
   csv_url: https://www.creg.be/sites/default/files/assets/Prices/CREG_Tariff_EV.csv

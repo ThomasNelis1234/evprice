@@ -4,7 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -25,7 +25,13 @@ class Harness(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         cfg = load_config(ROOT / "config.yaml", env={"GMAIL_USER": "u@example.com", "GMAIL_APP_PASSWORD": "x",
                                                         "RECIPIENTS": "one@example.com, two@example.com"})
-        self.cfg = cfg.__class__(**{**cfg.__dict__, "state_file": Path(self.tmp.name) / "runs.json",
+        # The tests run on fixed October 2026 dates against a fake CSV holding the Q4 2026 tariff, so pin
+        # the CREG section to Q4 2026 instead of whatever quarter config.yaml currently carries.
+        q4_2026 = cfg.creg.__class__(**{**cfg.creg.__dict__, "tariff_c_per_kwh": 32.25,
+                                        "valid_from": date(2026, 10, 1), "valid_to": date(2026, 12, 31),
+                                        "based_on": "mei–juli 2026"})
+        self.cfg = cfg.__class__(**{**cfg.__dict__, "creg": q4_2026,
+                                   "state_file": Path(self.tmp.name) / "runs.json",
                                    "output_dir": Path(self.tmp.name) / "out"})
         self.sent = []
 
